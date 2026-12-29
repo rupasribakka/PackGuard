@@ -1,0 +1,59 @@
+{% extends "base1.html" %}
+{% block title %}Families{% endblock %}
+{% block content %}
+<section class="hero hero-scan hero-page">
+  <div class="container">
+    <div class="hero-copy">
+      <h1>Meet the eight families</h1>
+      <p class="lead">Malware comes in families. Members look different but share one build.</p>
+    </div>
+    <div class="kind-parade" aria-hidden="true">
+      {% for k in kinds %}<span class="parade-item tone-{{ k.tone }}">{% include "partials/kind_art.html" with art=k.art %}</span>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="kinds-h">
+  <div class="container">
+    <h2 id="kinds-h">Four kinds of trouble</h2>
+    <div class="kinds">
+      {% for k in kinds %}
+      <div class="kind tone-{{ k.tone }} reveal">
+        {% include "partials/kind_art.html" with art=k.art %}
+        <div><h3>{{ k.name }}</h3><p>{{ k.plain }}</p></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="fam-h">
+  <div class="container">
+    <div class="section-title section-title-wrap">
+      <h2 id="fam-h">The families</h2>
+      <div class="chips" role="group" aria-label="Show families of one kind" data-kind-filter>
+        <button class="chip-btn" type="button" aria-pressed="true" data-kind="all">All</button>
+        {% for k in kinds %}<button class="chip-btn" type="button" aria-pressed="false" data-kind="{{ k.key }}">{{ k.name }}</button>{% endfor %}
+      </div>
+    </div>
+    {% if cards %}
+    <div class="carousel">
+      <div class="fam-cards fam-rail" data-kind-cards data-rail tabindex="0" aria-label="Family cards, scroll sideways">
+        {% for c in cards %}{% include "partials/family_card.html" with hide_tech=True hide_takes=True %}{% endfor %}
+      </div>
+      <div class="rail-nav"><button class="icon-btn rail-btn" type="button" data-rail-prev aria-label="Previous families"><svg class="ico flip" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="icon-btn rail-btn" type="button" data-rail-next aria-label="Next families"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+    </div>
+    <p class="cite" style="margin-top: var(--space-lg)">A file from a family outside these eight gets the closest match, with lower confidence.</p>
+    {% else %}
+    {% include "partials/empty.html" with title="No families loaded yet" text="Run python manage.py load_families to add them." %}
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container closing closing-wash reveal">
+    <h2>See how PackGuard tells them apart.</h2>
+    <div class="actions"><a class="btn btn-primary btn-lg" href="{% url 'core:method' %}">How it works</a><a class="link" href="{% url 'accounts:signup' %}">Create an account</a></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  {% include "partials/head.html" %}
+  <title>Report: {{ a.sample.original_name }} | PackGuard</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<main class="main" style="margin-inline: auto">
+  <div class="actions-row no-print" style="margin-bottom: var(--space-lg)"><button class="btn btn-primary" type="button" data-print>Print or save as PDF</button><a class="btn btn-quiet" href="{{ a.get_absolute_url }}">Back to the analysis</a></div>
+  <p class="meta">PackGuard analysis report, {{ a.created_at|date:"j M Y, H:i" }}</p>
+  <article class="specimen" style="margin-top: var(--space-sm)">
+    <div>
+      <h1 class="specimen-name">{{ a.sample.original_name }}</h1>
+      <dl class="specimen-facts"><div><dt>SHA-256</dt><dd class="mono">{{ a.sample.sha256 }}</dd></div><div><dt>Size</dt><dd>{{ a.sample.size_bytes|filesizeformat }}</dd></div></dl>
+      <div style="margin-top: var(--space-md)">{% include "partials/section_map.html" %}</div>
+    </div>
+    <div class="stamp">
+      {% if a.has_prediction %}<span class="stamp-family">{{ a.predicted_family.name }}</span><span class="stamp-sub">{% widthratio a.confidence 1 100 %}% confidence. Baseline: {{ a.baseline_family.name }}, {% widthratio a.baseline_confidence 1 100 %}%</span>
+      {% else %}<span class="stamp-family">No family</span><span class="stamp-sub">Static mode</span>{% endif %}
+      {% if a.is_packed %}<span class="badge badge-packed">Packed, score {{ a.packing_score }}</span>{% else %}<span class="badge badge-clean">Not packed, score {{ a.packing_score }}</span>{% endif %}
+    </div>
+  </article>
+  <div class="grid-2" style="margin-top: var(--space-lg)">
+    <section class="panel"><div class="panel-head"><h2>Packing reasons</h2></div>
+      {% if a.packing_reasons %}<ul class="reasons">{% for r in a.packing_reasons %}<li><span class="code">{{ r.code }}</span><span><strong>{{ r.label }}</strong><br>{{ r.detail }}</span><span class="weight">+{{ r.weight }}</span></li>{% endfor %}</ul>{% else %}<p>No packing rule fired.</p>{% endif %}
+    </section>
+    <section class="panel"><div class="panel-head"><h2>Top contributing features</h2></div>
+      {% if contributions %}<div class="table-wrap"><table class="table"><thead><tr><th scope="col">Feature</th><th scope="col" class="num">Contribution</th></tr></thead><tbody>{% for c in contributions %}<tr><td>{{ c.label }}</td><td class="num mono">{{ c.shap_value|floatformat:3 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Not available in static mode.</p>{% endif %}
+    </section>
+  </div>
+  <div class="grid-2" style="margin-top: var(--space-lg)">
+    {% if a.ipm_image %}<section class="panel"><div class="panel-head"><h2>IPM</h2></div><div class="ipm-frame"><div class="ipm-ticks-y" aria-hidden="true"><span>00</span><span>FF</span></div><img src="{{ a.ipm_image.url }}" alt="IPM" width="512" height="512"><div class="ipm-ticks-x" aria-hidden="true"><span>00</span><span>FF</span></div></div></section>{% endif %}
+    {% if a.shap_image %}<section class="panel"><div class="panel-head"><h2>SHAP</h2></div><img src="{{ a.shap_image.url }}" alt="SHAP contribution chart" width="1080" height="600"></section>{% endif %}
+  </div>
+  <section class="panel" style="margin-top: var(--space-lg)"><div class="panel-head"><h2>Sections</h2></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th scope="col">Name</th><th scope="col" class="num">Raw size</th><th scope="col" class="num">Entropy</th><th scope="col">Flags</th></tr></thead>
+    <tbody>{% for s in sections %}<tr><td class="mono">{{ s.name|default:"(unnamed)" }}</td><td class="num">{{ s.raw_size|filesizeformat }}</td><td class="num">{{ s.entropy|floatformat:2 }}</td><td>{% if s.is_entry %}entry point {% endif %}{% if s.is_exec %}exec {% endif %}{% if s.is_write %}write{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+</main>
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

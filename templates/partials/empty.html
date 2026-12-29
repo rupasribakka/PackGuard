@@ -1,0 +1,16 @@
+<div class="empty empty-illus reveal">
+  <svg class="empty-art" viewBox="0 0 160 120" aria-hidden="true">
+    <ellipse cx="80" cy="110" rx="56" ry="6" class="ill-floor"/>
+    <path d="M30 52 80 34l50 18v40l-50 18-50-18z" class="ill-paper"/>
+    <path d="M30 52 80 70l50-18M80 70v40" class="ill-fold"/>
+    <path d="M30 52 16 38l50-18 14 14z" class="ill-flap"/>
+    <path d="M130 52l14-14-50-18-14 14z" class="ill-flap"/>
+    <g class="empty-float"><rect x="68" y="6" width="24" height="30" rx="3" class="ill-paper"/><path d="M73 15h14M73 21h14M73 27h9" class="ill-fold"/></g>
+    <circle cx="112" cy="84" r="11" class="ill-lens"/><path d="m120 92 9 9" class="ill-handle"/>
+  </svg>
+  <div>
+    <h2>{{ title }}</h2>
+    <p>{{ text }}</p>
+    {% if cta_url %}<a class="btn btn-primary" href="{% url 'scans:'|add:cta_url %}">{{ cta }}</a>{% endif %}
+  </div>
+</div>

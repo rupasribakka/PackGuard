@@ -1,0 +1,22 @@
+{% extends "base2.html" %}
+{% block title %}Model performance{% endblock %}{% block heading %}Model performance{% endblock %}
+{% block content %}
+{% if rows %}
+<p class="page-intro">Macro-averaged scores on the test data. The packed column is the case this project is built to improve.</p>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">Model</th><th scope="col" class="num">Accuracy, all</th><th scope="col" class="num">Macro F1, all</th><th scope="col" class="num">Macro F1, packed</th><th scope="col" class="num">Macro F1, not packed</th><th scope="col" class="num">Test files</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td><strong>{{ r.mv.get_kind_display }}</strong><br><span class="meta">{{ r.mv.name }}</span></td>
+    <td class="num mono">{{ r.all.accuracy|floatformat:4|default:"n/a" }}</td><td class="num mono">{{ r.all.macro_f1|floatformat:4|default:"n/a" }}</td>
+    <td class="num mono">{{ r.packed.macro_f1|floatformat:4|default:"n/a" }}</td><td class="num mono">{{ r.unpacked.macro_f1|floatformat:4|default:"n/a" }}</td>
+    <td class="num">{{ r.all.n_test|default:"n/a" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="panel-note" style="margin-top: var(--space-sm)">Protocol: {{ rows.0.all.protocol|default:"see the evaluation runs" }}.</p>
+{% if matrices %}
+<div class="section-title"><h2>Confusion matrices</h2></div>
+<div class="grid-2">{% for e in matrices %}<figure class="panel" style="margin: 0"><img src="{{ e.confusion_matrix_image.url }}" alt="Confusion matrix of {{ e.model_version.get_kind_display }}" width="900" height="800"><figcaption class="panel-note" style="margin-top: var(--space-sm)">{{ e.model_version.get_kind_display }}, all test files</figcaption></figure>{% endfor %}</div>
+{% endif %}
+{% else %}
+<div class="empty"><h2>No evaluation recorded yet</h2><p>Run <code>research/03_train_and_evaluate.py</code>, copy its output into <code>engine/artifacts/</code>, then run <code>python manage.py register_models</code>.</p></div>
+{% endif %}
+{% endblock %}

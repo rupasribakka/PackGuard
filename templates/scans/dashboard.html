@@ -1,0 +1,133 @@
+{% extends "base2.html" %}
+{% block title %}Dashboard{% endblock %}{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<section class="welcome reveal">
+  <div class="welcome-text">
+    <h2>{% if first_name %}Welcome back, {{ first_name }}{% else %}Welcome back{% endif %}</h2>
+    <p>{% if total %}{{ this_week }} file{{ this_week|pluralize }} analysed this week. {% if latest_packed %}The latest packed one is <a class="link" href="{{ latest_packed.get_absolute_url }}">{{ latest_packed.sample.original_name|truncatechars:30 }}</a>.{% endif %}{% else %}Drop in a Windows executable and PackGuard reads its header, sections and imports without running it.{% endif %}</p>
+    <div class="actions-row">
+      <a class="btn btn-primary" href="{% url 'scans:new' %}"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>New analysis</a>
+      {% if latest_packed %}<a class="btn btn-secondary" href="{{ latest_packed.get_absolute_url }}?tab=ipm"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Open the IPM inspector</a>{% endif %}
+    </div>
+  </div>
+  {% include "partials/illus_scanner.html" with size="sm" %}
+</section>
+
+{% if not model_ready %}
+<div class="notice reveal"><p><strong>Static mode.</strong> No trained model is installed, so results show packing, sections, imports and the IPM inspector, without a family.</p></div>
+{% endif %}
+
+<div class="stats">
+  <a class="stat stat-info reveal" href="{% url 'scans:history' %}">
+    <span class="stat-icon"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg></span>
+    <span class="stat-label">Files analysed</span>
+    <span class="stat-num num" data-count="{{ total }}">{{ total }}</span>
+    <span class="stat-rule" aria-hidden="true"></span>
+    <span class="stat-sub">{{ this_week }} this week</span>
+  </a>
+  <a class="stat stat-packed reveal" href="{% url 'scans:history' %}?packed=yes">
+    <span class="stat-icon"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span>
+    <span class="stat-label">Packed</span>
+    <span class="stat-num num" data-count="{{ packed }}">{{ packed }}</span>
+    <span class="stat-rule" aria-hidden="true"></span>
+    <span class="stat-sub">{{ packed_pct }}% of all files</span>
+  </a>
+  <a class="stat stat-clean reveal" href="{% url 'scans:history' %}?packed=no">
+    <span class="stat-icon"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
+    <span class="stat-label">Not packed</span>
+    <span class="stat-num num" data-count="{{ unpacked }}">{{ unpacked }}</span>
+    <span class="stat-rule" aria-hidden="true"></span>
+    <span class="stat-sub">score under 50</span>
+  </a>
+  <a class="stat stat-tape reveal" href="{% url 'core:families_app' %}">
+    <span class="stat-icon"><svg class="ico" aria-hidden="true"><use href="#i-bug"/></svg></span>
+    <span class="stat-label">Families seen</span>
+    <span class="stat-num num" data-count="{{ families_seen }}">{{ families_seen }}</span>
+    <span class="stat-rule" aria-hidden="true"></span>
+    <span class="stat-sub">{% if model_ready %}by the proposed model{% else %}after training{% endif %}</span>
+  </a>
+</div>
+
+<div class="grid-3-1 dash-explore">
+  <section class="panel reveal" aria-labelledby="can-do">
+    <div class="panel-head"><h2 id="can-do">What you can do</h2></div>
+    <div class="features">
+      <a class="feature f-ink" href="{% url 'scans:new' %}"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg></span><strong>Analyse files</strong><span>Drop several executables and watch each one go through the seven stages.</span></a>
+      <a class="feature f-packed" href="{% if latest_packed %}{{ latest_packed.get_absolute_url }}?tab=packing{% else %}{% url 'core:help' %}#rules{% endif %}"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg></span><strong>Packing check</strong><span>Six rules, a score out of 100 and the reason behind every point.</span></a>
+      <a class="feature f-tape" href="{% if latest_packed %}{{ latest_packed.get_absolute_url }}?tab=ipm{% else %}{% url 'core:help' %}{% endif %}"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg></span><strong>IPM inspector</strong><span>Hover the byte-pair image and see where each pair sits in the header.</span></a>
+      <a class="feature f-info" href="{% if latest_packed %}{{ latest_packed.get_absolute_url }}?tab=sections{% else %}{% url 'core:help' %}{% endif %}"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></span><strong>Section map</strong><span>Every section by size and entropy, with the 7.2 line marked.</span></a>
+      <a class="feature f-clean" href="{% url 'scans:compare' %}"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-columns"/></svg></span><strong>Compare two files</strong><span>Rules, sections and all 48 features side by side.</span></a>
+      <a class="feature f-threat" href="{% url 'core:families_app' %}"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-bug"/></svg></span><strong>Malware families</strong><span>The eight families the classifier learns, and what each one does.</span></a>
+    </div>
+  </section>
+  <aside class="stack">
+    <section class="panel reveal" aria-labelledby="start">
+      <div class="panel-head"><h2 id="start">Getting started</h2></div>
+      <ol class="steps">
+        <li><strong>Upload a file</strong><span>EXE, DLL or SYS up to 20 MB.</span></li>
+        <li><strong>Read the verdict</strong><span>Packing score, rules and sections.</span></li>
+        <li><strong>Inspect the evidence</strong><span>IPM inspector, imports and compare.</span></li>
+      </ol>
+    </section>
+    <section class="protip reveal">
+      <span class="protip-icon"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg></span>
+      <div><strong>Pro tip</strong><p>Open the packed demo file next to a clean one in Compare. The rules that fire tell the story in one table.</p></div>
+    </section>
+  </aside>
+</div>
+
+{% if total %}
+<div class="grid-2" style="margin-top: var(--space-lg)">
+  <section class="panel reveal">
+    <div class="panel-head"><h2>Packing scores</h2><span class="panel-note">Files per score band</span></div>
+    <div class="hist grow" role="img" aria-label="Packing score histogram: {% for b in histogram %}{{ b.lo }} to {{ b.hi }}: {{ b.n }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+      <div class="hist-plot">{% for b in histogram %}<div class="hist-col"><span class="hist-bar{% if b.packed %} packed{% endif %}" style="height: {{ b.pct }}%; --i: {{ forloop.counter0 }}">{% if b.n %}<span class="hist-n num">{{ b.n }}</span>{% endif %}</span></div>{% endfor %}</div>
+      <div class="hist-axis"><span>0</span><span>50, packed from here</span><span>100</span></div>
+    </div>
+    <div class="share" style="margin-top: var(--space-lg)">
+      <div class="share-bar grow" role="img" aria-label="{{ packed_pct }}% packed"><span class="share-packed" style="width: {{ packed_pct }}%"></span></div>
+      <p class="share-key"><span>{{ packed }} packed</span><span>{{ unpacked }} not packed</span></p>
+    </div>
+  </section>
+  <section class="panel reveal">
+    <div class="panel-head"><h2>Rules that fired</h2><span class="panel-note">Across all your files</span></div>
+    <div class="bars grow">{% for r in rule_counts %}
+      <div class="bar-row"><span><span class="mono meta">{{ r.code }}</span> {{ r.label }}</span><span class="bar-track"><span class="bar-fill" style="width: {{ r.pct }}%; --i: {{ forloop.counter0 }}"></span></span><span class="num">{{ r.n }}</span></div>
+    {% endfor %}</div>
+  </section>
+</div>
+{% endif %}
+
+<div class="section-title"><h2>Recent analyses</h2><a class="btn btn-secondary" href="{% url 'scans:history' %}">All history</a></div>
+{% if recent %}
+<div class="table-wrap reveal"><table class="table">
+  <thead><tr><th scope="col">File</th><th scope="col">Sections</th><th scope="col">Packing</th><th scope="col">When</th></tr></thead>
+  <tbody>{% for a, smap in recent %}<tr>
+    <td><a href="{{ a.get_absolute_url }}">{{ a.sample.original_name }}</a><br><span class="meta mono">{{ a.sample.short_hash }}</span></td>
+    <td>{% include "partials/section_map.html" with small=True %}</td>
+    <td>{% if a.is_packed %}<span class="badge badge-packed">Packed, {{ a.packing_score }}</span>{% else %}<span class="badge badge-clean">Not packed, {{ a.packing_score }}</span>{% endif %}</td>
+    <td>{{ a.created_at|timesince }} ago</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+{% include "partials/empty.html" with title="No analyses yet" text="Upload a Windows executable to see its packing check, section map and IPM." cta_url="new" cta="Analyse your first file" %}
+{% endif %}
+
+<div class="grid-2" style="margin-top: var(--space-xl)">
+  {% if top_families %}
+  <section class="panel reveal">
+    <div class="panel-head"><h2>Most frequent families</h2><a class="link" href="{% url 'core:families_app' %}">All families</a></div>
+    <div class="bars grow">{% for f in top_families %}
+      <div class="bar-row"><a class="link" href="{% url 'core:family_detail' f.predicted_family__slug %}">{{ f.predicted_family__name }}</a>
+        <span class="bar-track"><span class="bar-fill" style="width: {% widthratio f.n total 100 %}%"></span></span><span class="num">{{ f.n }}</span></div>
+    {% endfor %}</div>
+  </section>
+  {% endif %}
+  <section class="panel reveal">
+    <div class="panel-head"><h2>Your recent activity</h2><a class="link" href="{% url 'accounts:profile' %}">Profile</a></div>
+    {% if activity %}
+    <ol class="timeline">{% for e in activity %}<li><span>{{ e.get_action_display }}</span><span class="meta">{{ e.created_at|timesince }} ago</span></li>{% endfor %}</ol>
+    {% else %}<p class="panel-note">Nothing yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

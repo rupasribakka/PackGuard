@@ -1,0 +1,12 @@
+{% extends "base_auth.html" %}
+{% block title %}Reset your password{% endblock %}
+{% block card %}
+<h1>Reset your password</h1>
+<p class="sub">Enter your account email and we send a 6-digit code.</p>
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/field.html" with field=form.email %}
+  <button class="btn btn-primary btn-block btn-lg" type="submit">Send code</button>
+</form>
+<div class="auth-foot"><a class="link" href="{% url 'accounts:login' %}">Back to log in</a></div>
+{% endblock %}

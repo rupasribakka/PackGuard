@@ -1,0 +1,47 @@
+{% extends "base2.html" %}
+{% block title %}Help{% endblock %}{% block heading %}Help{% endblock %}
+{% block content %}
+<div class="grid-3-1">
+  <div class="stack">
+    <section class="panel" id="reading">
+      <div class="panel-head"><h2>Reading a result</h2></div>
+      <dl class="kv kv-stack">
+        <dt>Specimen tag</dt><dd>File name, SHA-256, size and machine type, with the verdict on the right.</dd>
+        <dt>Section map</dt><dd>One block per section. Width is size on disk; darker means higher entropy. An orange outline marks entropy above {{ threshold }}.</dd>
+        <dt>Packing score</dt><dd>Sum of the weights of the rules that fired, capped at 100. 50 or more means the file looks packed.</dd>
+        <dt>IPM inspector</dt><dd>The MCPDS image of the header. Hover a cell to see the byte pair and every place it occurs in the header bytes.</dd>
+        <dt>Explanation</dt><dd>After training: SHAP bars for what moved the prediction, and Grad-CAM for where the CNN looked.</dd>
+      </dl>
+    </section>
+    <section class="panel" id="rules">
+      <div class="panel-head"><h2>The six packing rules</h2></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th scope="col">Rule</th><th scope="col">Signal</th><th scope="col" class="num">Weight</th></tr></thead>
+        <tbody>{% for code, label, weight in rules %}<tr><td class="mono">{{ code }}</td><td>{{ label }}</td><td class="num">{{ weight }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="panel-note" style="margin-top: var(--space-sm)">Packer names recognised by R2: {{ packers|join:", " }}.</p>
+    </section>
+    <section class="panel" id="stages">
+      <div class="panel-head"><h2>The seven stages</h2></div>
+      <ol class="stages">{% for n, name, text in stages %}<li><strong>{{ name }}</strong><span>{{ text }}</span></li>{% endfor %}</ol>
+    </section>
+  </div>
+  <aside class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Keyboard</h2></div>
+      <dl class="kv">
+        <dt><kbd>n</kbd></dt><dd>New analysis</dd>
+        <dt><kbd>h</kbd></dt><dd>History</dd>
+        <dt><kbd>d</kbd></dt><dd>Dashboard</dd>
+        <dt><kbd>/</kbd></dt><dd>Search history</dd>
+        <dt><kbd>?</kbd></dt><dd>This page</dd>
+        <dt>Arrow keys</dt><dd>Move around the IPM inspector</dd>
+      </dl>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Safety</h2></div>
+      <p>Files are read as bytes and never run. Each upload gets a random name outside every public folder and is deleted after analysis.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

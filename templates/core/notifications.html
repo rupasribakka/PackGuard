@@ -1,0 +1,19 @@
+{% extends "base2.html" %}
+{% block title %}Notifications{% endblock %}{% block heading %}Notifications{% endblock %}
+{% block content %}
+<section class="panel">
+  {% if items %}
+  <ul class="list-plain">
+    {% for n in items %}
+    <li{% if not n.is_read %} class="unread"{% endif %}>
+      <strong>{% if n.link %}<a class="link" href="{{ n.link }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}</strong>
+      <p>{{ n.message }}</p>
+      <p class="meta">{{ n.created_at|timesince }} ago</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><h2>Nothing new</h2><p>Finished analyses and account changes appear here.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

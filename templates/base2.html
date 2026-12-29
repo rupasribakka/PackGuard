@@ -1,0 +1,81 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  {% include "partials/head.html" %}
+  <title>{% block title %}Workspace{% endblock %} | PackGuard</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% include "partials/icons.html" %}
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell" data-shell data-shortcuts='{"n": "{% url "scans:new" %}", "h": "{% url "scans:history" %}", "d": "{% url "scans:dashboard" %}", "?": "{% url "core:help" %}"}'>
+  {% with p=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+  <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+    <a class="wordmark" href="{% url 'scans:dashboard' %}"><span class="wordmark-mark" aria-hidden="true"></span>PackGuard</a>
+    <nav class="nav-group" aria-labelledby="nav-work">
+      <h2 id="nav-work">Workspace</h2>
+      <a href="{% url 'scans:dashboard' %}" {% if p == 'dashboard' and ns == 'scans' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Dashboard</span></a>
+      <a href="{% url 'scans:new' %}" {% if p == 'new' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>New analysis</span></a>
+      <a href="{% url 'scans:history' %}" {% if p == 'history' or p == 'detail' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>History</span></a>
+      <a href="{% url 'scans:compare' %}" {% if p == 'compare' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-columns"/></svg>Compare</span></a>
+    </nav>
+    <nav class="nav-group" aria-labelledby="nav-insight">
+      <h2 id="nav-insight">Insight</h2>
+      <a href="{% url 'core:families_app' %}" {% if p == 'families_app' or p == 'family_detail' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-bug"/></svg>Families</span></a>
+      <a href="{% url 'reports:models' %}" {% if ns == 'reports' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>Model performance</span></a>
+    </nav>
+    <nav class="nav-group" aria-labelledby="nav-account">
+      <h2 id="nav-account">Account</h2>
+      <a href="{% url 'core:notifications' %}" {% if p == 'notifications' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg>Notifications</span>{% if unread_count %}<span class="nav-count" aria-label="{{ unread_count }} unread">{{ unread_count }}</span>{% endif %}</a>
+      <a href="{% url 'accounts:profile' %}" {% if p == 'profile' or p == 'password' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg>Profile</span></a>
+      <a href="{% url 'core:help' %}" {% if p == 'help' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>Help</span></a>
+    </nav>
+    {% if user.is_admin_role %}
+    <nav class="nav-group" aria-labelledby="nav-admin">
+      <h2 id="nav-admin">Admin</h2>
+      <a href="{% url 'adminconsole:dashboard' %}" {% if ns == 'adminconsole' and p == 'dashboard' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Overview</span></a>
+      <a href="{% url 'adminconsole:users' %}" {% if p == 'users' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg>Users</span></a>
+      <a href="{% url 'adminconsole:models' %}" {% if p == 'models' and ns == 'adminconsole' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg>Model registry</span></a>
+      <a href="{% url 'adminconsole:evaluations' %}" {% if p == 'evaluations' %}aria-current="page"{% endif %}><span class="nav-label"><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>Evaluation runs</span></a>
+    </nav>
+    {% endif %}
+    <div class="sidebar-foot">
+      <p class="model-state">{% if model_ready %}Trained model loaded{% else %}No trained model yet: static stages only{% endif %}</p>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-quiet" type="submit">Log out</button></form>
+    </div>
+  </aside>
+  {% endwith %}
+  <div>
+    <header class="topbar">
+      <button class="btn btn-quiet menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" data-menu-toggle>Menu</button>
+      <h1>{% block heading %}{% endblock %}</h1>
+      <div class="fab-wrap no-print">
+        <div class="fab-panel" id="quick-help" hidden data-fab-panel>
+          <div class="fab-head"><strong>Quick help</strong><button class="icon-btn" type="button" data-fab-close aria-label="Close quick help"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+          <ul class="fab-tips">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg><span>A score of 50 or more means the file looks packed.</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span>In the IPM inspector, hover a cell to find that byte pair in the header.</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-columns"/></svg><span>Tick two rows in History to compare them.</span></li>
+          </ul>
+          <p class="fab-keys"><kbd>n</kbd> new <kbd>h</kbd> history <kbd>d</kbd> dashboard <kbd>/</kbd> search</p>
+          <a class="btn btn-secondary" href="{% url 'core:help' %}">Open the full guide</a>
+        </div>
+        <button class="fab" type="button" aria-expanded="false" aria-controls="quick-help" data-fab><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><span class="visually-hidden">Quick help</span></button>
+      </div>
+      <a class="who" href="{% url 'accounts:profile' %}">
+        <span class="who-text"><strong>{{ user.full_name|default:user.email }}</strong><small>{{ user.get_role_display }}</small></span>
+        <span class="avatar" aria-hidden="true">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="">{% else %}{{ user.initials }}{% endif %}</span>
+      </a>
+    </header>
+    <main class="main" id="main">
+      {% include "partials/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

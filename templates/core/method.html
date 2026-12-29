@@ -1,0 +1,127 @@
+{% extends "base1.html" %}{% load static %}
+{% block title %}How it works{% endblock %}
+{% block content %}
+<section class="hero hero-scan hero-page">
+  <div class="container">
+    <div class="hero-copy">
+      <h1>How PackGuard reads a file</h1>
+      <p class="lead">PackGuard reads a program like a parcel label. It never opens the box.</p>
+      <div class="actions">
+        <a class="btn btn-primary btn-lg" href="#try-it">Try the idea yourself<svg class="ico ico-after" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="hero-art">{% include "partials/illus_scanner.html" with size="lg" %}</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="idea">
+  <div class="container">
+    <h2 id="idea">The idea in three pictures</h2>
+    <ol class="story">
+      <li class="story-card reveal">{% include "partials/parcel_art.html" with step=1 %}<span class="story-n">1</span><h3>A program is a parcel</h3><p>Its first few hundred bytes are the label: size, sections, where it starts.</p></li>
+      <li class="story-card reveal">{% include "partials/parcel_art.html" with step=2 %}<span class="story-n">2</span><h3>Packers gift-wrap it</h3><p>Wrapping hides what is inside, so ordinary scanners get fooled.</p></li>
+      <li class="story-card reveal">{% include "partials/parcel_art.html" with step=3 %}<span class="story-n">3</span><h3>PackGuard reads the label</h3><p>It spots the wrapping and still knows the family from the label.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-tint" id="try-it" aria-labelledby="try">
+  <div class="container split">
+    <div class="stack">
+      <h2 id="try">Turn a word into a picture</h2>
+      <p class="intro">Type a word. Each lit square is one letter followed by another.</p>
+      <div class="field"><label for="pair-word">Your word</label><input class="input input-lg" id="pair-word" type="text" value="banana" maxlength="40" autocomplete="off" spellcheck="false" data-pair-input></div>
+      <ul class="pair-list" data-pair-list aria-live="polite"></ul>
+      <p class="pair-note">PackGuard does the same with 256 byte values instead of 26 letters. That picture is the IPM.</p>
+    </div>
+    <div class="pair-stage reveal">
+      <div class="pair-grid" data-pair-grid role="img" aria-label="Letter pair grid"></div>
+      <p class="ipm-caption">Row: a letter. Column: the letter after it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="m-flow">
+  <div class="container">
+    <h2 id="m-flow">Seven stages, one upload</h2>
+    <p class="intro">Yellow marks what this project adds to MCPDS.</p>
+    {% include "partials/flow.html" %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="clues-h">
+  <div class="container">
+    <h2 id="clues-h">Six clues that give a wrapper away</h2>
+    <p class="intro">Tap clues. At 50 points the file counts as packed.</p>
+    <div class="clue-board" data-clues>
+      <div class="clue-grid">
+        {% for c in clues %}
+        <div class="clue reveal{% if forloop.first %} is-on{% endif %}">
+          <button class="clue-toggle" type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" data-weight="{{ c.weight }}" data-plain="{{ c.plain }}" aria-describedby="clue-why">
+            <span class="clue-icon"><svg class="ico" aria-hidden="true"><use href="#i-{{ c.icon }}"/></svg></span>
+            <span class="clue-name">{{ c.name }}</span>
+            <span class="clue-pts num">+{{ c.weight }}</span>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="clue-meter reveal" aria-live="polite">
+        <p class="clue-score"><span class="num" data-clue-score>30</span><span> of 100</span></p>
+        <div class="clue-track"><span class="clue-fill" data-clue-fill></span><span class="clue-line" aria-hidden="true"></span></div>
+        <p class="clue-verdict" data-clue-verdict>Not packed yet</p>
+        <p class="clue-why" id="clue-why" data-clue-why>{{ clues.0.name }}: {{ clues.0.plain }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="m-add">
+  <div class="container split">
+    <div><h2 id="m-add">What this project adds</h2><p class="intro">MCPDS reads only the label picture. We add four things.</p></div>
+    <div class="features features-home">
+      <div class="feature f-packed reveal"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg></span><strong>Packing check</strong><span>Six clues, one score.</span></div>
+      <div class="feature f-info reveal"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></span><strong>48 extra facts</strong><span>From sections and imports.</span></div>
+      <div class="feature f-tape reveal"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-columns"/></svg></span><strong>Fusion</strong><span>Picture and facts decide together.</span></div>
+      <div class="feature f-clean reveal"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></span><strong>Explanations</strong><span>Bars and a heat map show why.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="curious">
+  <div class="container">
+    <h2 id="curious">For the curious</h2>
+    <div class="deep">
+      <div class="deep-item">
+        <button class="deep-toggle" type="button" aria-expanded="false" aria-controls="deep-1" data-deep>How the IPM is calculated</button>
+        <div class="deep-body split" id="deep-1" hidden>
+          <div class="stack">
+            <p>MCPDS reads the PE header and section table, about 500 bytes, and counts how often byte k comes before byte j.</p>
+            <p class="formula">IPM[k][j] = 255 &times; N(k &rarr; j) / &Sigma;<sub>t</sub> N(k &rarr; t)</p>
+          </div>
+          <figure class="deep-fig"><img src="{% static 'img/sample-ipm.png' %}" width="512" height="512" alt="An IPM: a 256 by 256 grid of byte-to-byte transitions from a benign launcher's header."></figure>
+        </div>
+      </div>
+      <div class="deep-item">
+        <button class="deep-toggle" type="button" aria-expanded="false" aria-controls="deep-2" data-deep>What the models are</button>
+        <div class="deep-body" id="deep-2" hidden><p>A shallow residual CNN reads the 256 by 256 image. Its 32,768 values are cut to 256 with PCA, joined with the 48 static features, and an RBF SVM names the family.</p></div>
+      </div>
+      <div class="deep-item">
+        <button class="deep-toggle" type="button" aria-expanded="false" aria-controls="deep-3" data-deep>How the explanation works</button>
+        <div class="deep-body" id="deep-3" hidden><p>SHAP measures how much each of 49 parts moved the answer: the IPM picture as one part, plus every static feature. Grad-CAM marks the byte pairs the CNN looked at hardest.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="m-safe">
+  <div class="container closing closing-wash reveal">
+    <h2 id="m-safe">Nothing runs. Every upload is deleted.</h2>
+    <ul class="proof">
+      <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Read as bytes only</li>
+      <li><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>Removed after analysis</li>
+      <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>About a second per file</li>
+    </ul>
+    <div class="actions"><a class="btn btn-primary btn-lg" href="{% url 'accounts:signup' %}">Create an account</a><a class="link" href="{% url 'core:families' %}">Meet the families</a></div>
+  </div>
+</section>
+{% endblock %}

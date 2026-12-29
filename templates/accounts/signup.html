@@ -1,0 +1,16 @@
+{% extends "base_auth.html" %}
+{% block title %}Create an account{% endblock %}
+{% block card %}
+<h1>Create an account</h1>
+<p class="sub">We email you a 6-digit code to confirm the address.</p>
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/form_errors.html" %}
+  {% include "partials/field.html" with field=form.full_name %}
+  {% include "partials/field.html" with field=form.email %}
+  {% include "partials/field.html" with field=form.password1 help="8 or more characters with a letter, a number and a symbol." strength=True %}
+  {% include "partials/field.html" with field=form.password2 %}
+  <button class="btn btn-primary btn-block btn-lg" type="submit">Create account</button>
+</form>
+<div class="auth-foot"><span>Already have an account? <a class="link" href="{% url 'accounts:login' %}">Log in</a></span></div>
+{% endblock %}

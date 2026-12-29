@@ -1,0 +1,11 @@
+<ol class="flow">
+  <li class="flow-track" role="presentation" aria-hidden="true"><span class="flow-dot"></span></li>
+  {% for n, name, text in stages %}
+  <li class="flow-node{% if n == 2 or n == 4 or n == 6 or n == 7 %} added{% endif %} reveal">
+    <span class="flow-icon"><svg class="ico" aria-hidden="true"><use href="#i-{% cycle 'file' 'gauge' 'grid' 'layers' 'chart' 'columns' 'eye' %}"/></svg></span>
+    <strong>{{ name }}</strong>
+    <span>{{ text }}</span>
+  </li>
+  {% endfor %}
+</ol>
+<p class="rail-key"><span><i aria-hidden="true"></i>From MCPDS</span><span><i class="added" aria-hidden="true"></i>Added in this project</span></p>

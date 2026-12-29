@@ -1,0 +1,11 @@
+<article class="fam-card tone-{{ c.kind.tone }} reveal" data-kind="{{ c.kind.key }}" aria-label="{{ c.f.name }}, {{ c.kind.name }}">
+  <div class="fam-card-top">
+    {% include "partials/kind_art.html" with art=c.kind.art %}
+    {% if not hide_takes %}<span class="badge fam-kind">{{ c.kind.name }}</span>{% endif %}
+  </div>
+  <h3>{% if link %}<a class="link-quiet" href="{% url 'core:family_detail' c.f.slug %}">{{ c.f.name }}</a>{% else %}{{ c.f.name }}{% endif %}</h3>
+  <p class="fam-plain">{{ c.story.plain|default:c.f.description }}</p>
+  {% if c.story.takes and not hide_takes %}<ul class="takes" aria-label="What it goes after">{% for t in c.story.takes %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+  <p class="fam-flags">{% if c.story.dotnet and not hide_tech %}<span class="flag">Built with .NET</span>{% endif %}{% if c.story.packed %}<span class="flag flag-packed">Often looks packed</span>{% endif %}{% if mine is not None %}<span class="flag flag-mine">{{ mine }} of your scan{{ mine|pluralize }}</span>{% endif %}</p>
+  {% if c.f.description and not hide_tech %}<details class="fam-tech"><summary>Technical note</summary><p>{{ c.f.description }}</p></details>{% endif %}
+</article>

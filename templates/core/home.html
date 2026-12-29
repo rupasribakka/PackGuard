@@ -1,0 +1,91 @@
+{% extends "base1.html" %}{% load static %}
+{% block title %}Classify packed malware without running it{% endblock %}
+{% block content %}
+<section class="hero hero-scan">
+  <div class="container">
+    <div class="hero-copy">
+      <h1>Classify packed malware without running it.</h1>
+      <p class="lead">Upload a Windows executable. See its family, its packing, and why.</p>
+      <div class="actions">
+        <a class="btn btn-primary btn-lg" href="{% url 'accounts:signup' %}">Create an account<svg class="ico ico-after" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-secondary btn-lg" href="{% url 'core:method' %}">How it works</a>
+      </div>
+      <ul class="proof">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Never runs the file</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg>48 static features</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg>Explained</li>
+      </ul>
+    </div>
+    <div class="hero-art">
+      {% include "partials/illus_scanner.html" with size="lg" %}
+      <span class="chip chip-a" aria-hidden="true">UPX1 entropy 7.97</span>
+      <span class="chip chip-b" aria-hidden="true">R2 packer name +30</span>
+      <span class="chip chip-c" aria-hidden="true">504 header bytes</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="pipeline-title">
+  <div class="container">
+    <h2 id="pipeline-title">Seven static stages, one upload</h2>
+    <p class="intro">Yellow marks what this project adds to MCPDS.</p>
+    {% include "partials/flow.html" %}
+  </div>
+</section>
+
+{% if specimen %}
+<section class="section" aria-labelledby="spec-title">
+  <div class="container split">
+    <div>
+      <h2 id="spec-title">One file, read as evidence</h2>
+      <p class="intro">A harmless launcher made to look packed, and its live result.</p>
+    </div>
+    <article class="specimen specimen-demo reveal">
+      <div>
+        <p class="specimen-name">{{ specimen.name }}</p>
+        <p class="meta mono">{{ specimen.sha|slice:":16" }}…, {{ specimen.machine }}</p>
+        <div class="smap" style="margin-top: var(--space-md)" role="img" aria-label="Section map of the demo file">{% for m in specimen.smap %}<span class="e{{ m.shade }}{% if m.hot %} hot{% endif %}" style="flex: {{ m.pct|floatformat:2 }} 0 0" tabindex="0" data-tip="{{ m.name }}: entropy {{ m.entropy|floatformat:2 }}"></span>{% endfor %}</div>
+        <ul class="reasons reasons-compact">{% for r in specimen.reasons|slice:":3" %}<li><span class="code">{{ r.code }}</span><span>{{ r.label }}</span><span class="weight">+{{ r.weight }}</span></li>{% endfor %}</ul>
+      </div>
+      <div class="stamp"><span class="stamp-family num">{{ specimen.score }}</span><span class="stamp-sub">packing score</span><span class="badge badge-packed">Packed{% if specimen.hint %}, {{ specimen.hint }}{% endif %}</span></div>
+    </article>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="adds-title">
+  <div class="container split">
+    <div>
+      <h2 id="adds-title">Built for the files packers change</h2>
+      <p class="intro">Packers rewrite the header bytes MCPDS reads. We add evidence that survives them.</p>
+    </div>
+    <div class="features features-home">
+      <div class="feature f-packed reveal"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg></span><strong>Packing check</strong><span>Six rules, a score from 0 to 100, and the reasons.</span></div>
+      <div class="feature f-info reveal"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></span><strong>Static features</strong><span>48 values from sections, imports and header.</span></div>
+      <div class="feature f-tape reveal"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-columns"/></svg></span><strong>Feature fusion</strong><span>Image and static features meet in one SVM.</span></div>
+      <div class="feature f-clean reveal"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></span><strong>Explanations</strong><span>SHAP and Grad-CAM show what decided it.</span></div>
+    </div>
+  </div>
+</section>
+
+{% if families %}
+<section class="section" aria-labelledby="fam-title">
+  <div class="container">
+    <h2 id="fam-title">Families the model knows</h2>
+    <ul class="fam-grid">
+      {% for f in families %}<li class="fam reveal"><span class="fam-icon"><svg class="ico" aria-hidden="true"><use href="#i-bug"/></svg></span><strong>{{ f.name }}</strong><span>{{ f.get_category_display }}</span></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="close-title">
+  <div class="container closing closing-wash reveal">
+    <h2 id="close-title">Read a file before it runs.</h2>
+    <div class="actions">
+      <a class="btn btn-primary btn-lg" href="{% url 'accounts:signup' %}">Create an account</a>
+      <p>Your scans, reports and explanations stay in one history.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

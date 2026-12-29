@@ -1,0 +1,7 @@
+# Light install for the Review 1 demo (static stages, no trained model needed).
+Django>=5.2,<5.3
+python-dotenv>=1.0
+whitenoise>=6.6
+pefile>=2023.2.7
+numpy>=1.26
+Pillow>=10.0

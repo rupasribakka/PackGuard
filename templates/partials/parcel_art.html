@@ -1,0 +1,15 @@
+<svg class="story-art" viewBox="0 0 160 120" aria-hidden="true">
+  <ellipse cx="80" cy="110" rx="56" ry="5" class="ill-floor"/>
+  {% if step == 1 %}
+  <g class="art-bob"><path d="M36 46 80 28l44 18v44l-44 18-44-18z" class="ill-paper"/><path d="M36 46 80 64l44-18M80 64v44" class="ill-fold"/>
+  <g transform="rotate(-20 64 70)"><rect x="46" y="62" width="32" height="18" rx="2" class="art-label"/><path d="M50 68h20M50 74h14" class="ill-handle-thin"/></g></g>
+  {% elif step == 2 %}
+  <g class="art-bob"><path d="M36 46 80 28l44 18v44l-44 18-44-18z" class="art-wrap"/><path d="M36 46 80 64l44-18M80 64v44" class="ill-fold"/>
+  <path d="M58 37l44 18v44M102 37 58 55v44" class="art-ribbon"/><path d="M80 26c-10-14-24-8-16 2 4 4 12 2 16-2 4 4 12 6 16 2 8-10-6-16-16-2z" class="art-bow"/>
+  <path d="M44 64l6 3M46 76l8 3M110 66l-6 3M108 80l-8 3" class="art-wrap-mark"/></g>
+  {% else %}
+  <g><path d="M36 50 80 32l44 18v44l-44 18-44-18z" class="ill-paper"/><path d="M36 50 80 68l44-18M80 68v44" class="ill-fold"/>
+  <g transform="rotate(-20 64 74)"><rect x="46" y="66" width="32" height="18" rx="2" class="art-label"/><path d="M50 72h20M50 78h14" class="ill-handle-thin"/></g></g>
+  <g class="art-scan"><circle cx="66" cy="72" r="20" class="ill-lens"/><path d="m80 86 16 16" class="ill-handle"/></g>
+  {% endif %}
+</svg>

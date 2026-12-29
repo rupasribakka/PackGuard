@@ -1,0 +1,18 @@
+{% extends "base2.html" %}
+{% block title %}Families{% endblock %}{% block heading %}Families{% endblock %}
+{% block content %}
+<div class="section-title section-title-wrap" style="margin-top: 0">
+  <p class="page-intro">The eight families the model can name, and how many of your scans landed in each.</p>
+  <div class="chips" role="group" aria-label="Show families of one kind" data-kind-filter>
+    <button class="chip-btn" type="button" aria-pressed="true" data-kind="all">All</button>
+    {% for k in kinds %}<button class="chip-btn" type="button" aria-pressed="false" data-kind="{{ k.key }}">{{ k.name }}</button>{% endfor %}
+  </div>
+</div>
+{% if cards %}
+<div class="fam-cards" data-kind-cards>
+  {% for c in cards %}{% include "partials/family_card.html" with link=True mine=c.f.mine hide_tech=True %}{% endfor %}
+</div>
+{% else %}
+{% include "partials/empty.html" with title="No families loaded" text="An admin loads them with python manage.py load_families." %}
+{% endif %}
+{% endblock %}

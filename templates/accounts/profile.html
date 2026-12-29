@@ -1,0 +1,23 @@
+{% extends "base2.html" %}
+{% block title %}Profile{% endblock %}{% block heading %}Profile{% endblock %}
+{% block content %}
+<div class="grid-3-1">
+  <section class="panel">
+    <div class="panel-head"><h2>Your details</h2></div>
+    <form class="form" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="field"><span class="label">Email</span><p>{{ user.email }}</p></div>
+      {% include "partials/field.html" with field=form.full_name %}
+      {% include "partials/field.html" with field=form.organisation %}
+      {% include "partials/field.html" with field=form.avatar help="JPG or PNG." %}
+      <div class="actions-row"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn btn-secondary" href="{% url 'accounts:password' %}">Change password</a></div>
+    </form>
+  </section>
+  <aside class="panel">
+    <div class="panel-head"><h2>Recent activity</h2></div>
+    {% if recent %}
+    <ul class="list-plain">{% for e in recent %}<li><strong>{{ e.get_action_display }}</strong><p class="meta">{{ e.created_at|date:"j M Y, H:i" }}{% if e.ip %}, from {{ e.ip }}{% endif %}</p></li>{% endfor %}</ul>
+    {% else %}<p class="panel-note">Nothing yet.</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends "base2.html" %}
+{% block title %}{{ a.sample.original_name }}{% endblock %}{% block heading %}Analysis{% endblock %}
+{% block content %}
+<article class="specimen specimen-live">
+  <div>
+    <h2 class="specimen-name">{{ a.sample.original_name }}</h2>
+    <dl class="specimen-facts">
+      <div><dt>SHA-256</dt><dd class="mono" title="{{ a.sample.sha256 }}">{{ a.sample.short_hash }}</dd></div>
+      <div><dt>Size</dt><dd>{{ a.sample.size_bytes|filesizeformat }}</dd></div>
+      <div><dt>Machine</dt><dd>{{ a.header_summary.machine }}</dd></div>
+      <div><dt>Analysed</dt><dd>{{ a.created_at|date:"j M Y, H:i" }}</dd></div>
+      {% if a.timings_ms.total %}<div><dt>Took</dt><dd class="num">{{ a.timings_ms.total|floatformat:0 }} ms</dd></div>{% endif %}
+    </dl>
+    <div style="margin-top: var(--space-md)">{% include "partials/section_map.html" with interactive=True %}</div>
+  </div>
+  <div class="stamp stamp-in">
+    {% if a.has_prediction %}
+      <span class="badge badge-threat">Predicted family</span>
+      <span class="stamp-family">{{ a.predicted_family.name }}</span>
+      <span class="stamp-sub">{% widthratio a.confidence 1 100 %}% confidence</span>
+    {% else %}
+      <span class="badge">Static mode</span>
+      <span class="stamp-family">No family yet</span>
+      <span class="stamp-sub">Classification needs the trained model</span>
+    {% endif %}
+    {% if a.is_packed %}<span class="badge badge-packed">Packed, score {{ a.packing_score }}</span>{% else %}<span class="badge badge-clean">Not packed, score {{ a.packing_score }}</span>{% endif %}
+  </div>
+</article>
+
+<div class="toolbar no-print">
+  <button class="btn btn-secondary" type="button" data-copy="{{ a.sample.sha256 }}">Copy SHA-256</button>
+  <a class="btn btn-secondary" href="{% url 'scans:export' a.pk %}">Download JSON</a>
+  <a class="btn btn-secondary" href="{% url 'scans:print' a.pk %}">Printable report</a>
+  {% if others %}
+  <form class="toolbar-form" method="get" action="{% url 'scans:compare' %}">
+    <input type="hidden" name="a" value="{{ a.pk }}">
+    <label class="visually-hidden" for="cmp-b">Compare with</label>
+    <select class="input" id="cmp-b" name="b">{% for o in others %}<option value="{{ o.pk }}">{{ o.sample.original_name|truncatechars:34 }}</option>{% endfor %}</select>
+    <button class="btn btn-secondary" type="submit">Compare</button>
+  </form>
+  {% endif %}
+  <form method="post" action="{% url 'scans:delete' a.pk %}" data-confirm="Delete this scan and its images? This cannot be undone." class="toolbar-end">{% csrf_token %}<button class="btn btn-danger" type="submit">Delete</button></form>
+</div>
+
+<nav class="tabs no-print" aria-label="Result sections">
+  {% for key, label in tabs %}<a href="?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-{% cycle 'check' 'gauge' 'layers' 'plug' 'grid' 'eye' 'columns' %}"/></svg>{{ label }}</a>{% endfor %}
+</nav>
+
+{% if tab == "verdict" %}
+<div class="grid-3-1">
+  <div class="stack">
+    <section class="panel reveal">
+      <div class="panel-head"><h2>What stands out</h2></div>
+      <ul class="evidence">
+        {% for kind, text in evidence %}<li><span class="badge badge-{{ kind }}">{% if kind == "packed" %}Packing{% elif kind == "threat" %}Behaviour{% elif kind == "clean" %}Packing{% else %}Note{% endif %}</span><span>{{ text }}</span></li>{% endfor %}
+      </ul>
+    </section>
+    <section class="panel reveal">
+      <div class="panel-head"><h2>Top matches</h2><span class="panel-note">Proposed model</span></div>
+      {% if a.top3 %}
+      <div class="bars grow">{% for t in a.top3 %}
+        <div class="bar-row"><span>{{ t.family }}</span><span class="bar-track"><span class="bar-fill" style="width: {% widthratio t.probability 1 100 %}%"></span></span><span class="num">{% widthratio t.probability 1 100 %}%</span></div>
+      {% endfor %}</div>
+      {% else %}
+      <div class="empty empty-soft"><h2>No family in static mode</h2><p>Stages 1 to 4 ran: parsing, packing check, IPM and 48 features. Family, confidence and explanation appear once the trained model files are in <code>engine/artifacts/</code>.</p></div>
+      {% endif %}
+    </section>
+  </div>
+  <section class="panel reveal">
+    <div class="panel-head"><h2>Header</h2></div>
+    <dl class="kv">
+      <dt>Type</dt><dd>{% if a.header_summary.is_dll %}DLL{% else %}Executable{% endif %}{% if a.header_summary.is_dotnet %}, .NET{% endif %}</dd>
+      <dt>Compiled</dt><dd>{{ a.header_summary.timestamp_utc }}</dd>
+      <dt>Entry point</dt><dd class="mono">{{ a.header_summary.entry_point_hex }}</dd>
+      <dt>Image base</dt><dd class="mono">{{ a.header_summary.image_base }}</dd>
+      <dt>Sections</dt><dd class="num">{{ a.header_summary.number_of_sections }}</dd>
+      <dt>Checksum</dt><dd>{% if a.header_summary.checksum_bad %}Missing or wrong{% else %}Valid{% endif %}</dd>
+      <dt>ASLR</dt><dd>{{ a.header_summary.aslr|yesno:"On,Off" }}</dd>
+      <dt>DEP</dt><dd>{{ a.header_summary.dep|yesno:"On,Off" }}</dd>
+      <dt>Resources</dt><dd>{{ a.header_summary.has_resources|yesno:"Yes,No" }}</dd>
+      <dt>TLS callbacks</dt><dd>{{ a.header_summary.has_tls|yesno:"Yes,No" }}</dd>
+      <dt>Metadata bytes</dt><dd class="num">{{ a.metadata_len }}</dd>
+    </dl>
+    {% if a.timings_ms %}
+    <h3 class="sub-head">Time per stage</h3>
+    <dl class="kv kv-tight">{% for k, v in a.timings_ms.items %}{% if k != "total" %}<dt>{{ k|cut:"_"|title }}</dt><dd class="num">{{ v|floatformat:1 }} ms</dd>{% endif %}{% endfor %}</dl>
+    {% endif %}
+  </section>
+</div>
+
+{% elif tab == "packing" %}
+<div class="grid-3-1">
+  <section class="panel reveal">
+    <div class="panel-head"><h2>{% if a.is_packed %}Packed{% else %}Not packed{% endif %}: {{ a.packing_score }} of 100</h2><span class="panel-note">Packed at 50 or more</span></div>
+    <div class="meter meter-fill{% if a.is_packed %} is-packed{% endif %}" role="img" aria-label="Packing score {{ a.packing_score }} of 100"><span style="width: {{ a.packing_score }}%"></span></div>
+    <div class="meter-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+    <ul class="rules">
+      {% for r in all_rules %}
+      <li class="{% if r.fired %}is-fired{% endif %}">
+        <span class="code">{{ r.code }}</span>
+        <span><strong>{{ r.label }}</strong><br>{% if r.fired %}{{ r.fired.detail }}{% else %}<span class="meta">Did not fire</span>{% endif %}</span>
+        <span class="weight">{% if r.fired %}+{{ r.weight }}{% else %}0 of {{ r.weight }}{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <aside class="panel reveal">
+    <div class="panel-head"><h2>Reading this</h2></div>
+    <dl class="kv kv-stack">
+      <dt>Packer guess</dt><dd>{{ a.packer_hint|default:"None from section names" }}</dd>
+      <dt>Highest entropy</dt><dd class="num">{{ a.max_entropy|floatformat:2 }} bits per byte</dd>
+    </dl>
+    <p class="panel-note" style="margin-top: var(--space-md)">Compressed or encrypted bytes sit near 8. Normal code sits between 5 and 6.5.</p>
+    <a class="link" href="{% url 'core:help' %}#rules" style="display: inline-block; margin-top: var(--space-md)">How the rules work</a>
+  </aside>
+</div>
+
+{% elif tab == "sections" %}
+<section class="panel reveal">
+  <div class="panel-head"><h2>Section map</h2><span class="panel-note">Width by size on disk, shade by entropy. Hover or focus a block.</span></div>
+  {% include "partials/section_map.html" with interactive=True %}
+  <p class="smap-legend"><span>Entropy 0<span class="ramp" aria-hidden="true"><i class="e0"></i><i class="e2"></i><i class="e4"></i><i class="e6"></i><i class="e8"></i><i class="e9"></i></span>8</span><span>Outlined: above 7.2</span></p>
+</section>
+<section class="panel" style="margin-top: var(--space-lg)">
+  <div class="panel-head"><h2>Entropy per section</h2><span class="panel-note">Line at 7.2, the R1 threshold</span></div>
+  <div class="echart grow" role="img" aria-label="Entropy per section: {% for b in entropy_bars %}{{ b.s.name|default:'unnamed' }} {{ b.s.entropy|floatformat:2 }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+    <div class="echart-plot">
+      <span class="echart-line" style="bottom: 90%"><span>7.2</span></span>
+      {% for b in entropy_bars %}<div class="echart-col"><span class="echart-bar{% if b.hot %} hot{% endif %}" style="height: {{ b.pct }}%"><span class="echart-val num">{{ b.s.entropy|floatformat:2 }}</span></span></div>{% endfor %}
+    </div>
+    <div class="echart-labels">{% for b in entropy_bars %}<span class="mono">{{ b.s.name|default:"(unnamed)" }}</span>{% endfor %}</div>
+  </div>
+</section>
+<div class="table-wrap" style="margin-top: var(--space-lg)"><table class="table">
+  <thead><tr><th scope="col">Name</th><th scope="col" class="num">Virtual size</th><th scope="col" class="num">Raw size</th><th scope="col" class="num">Entropy</th><th scope="col">Flags</th></tr></thead>
+  <tbody>{% for s in sections %}<tr>
+    <td class="mono">{{ s.name|default:"(unnamed)" }}</td><td class="num">{{ s.virtual_size|filesizeformat }}</td><td class="num">{{ s.raw_size|filesizeformat }}</td>
+    <td class="num">{{ s.entropy|floatformat:2 }}</td>
+    <td>{% if s.is_entry %}<span class="badge badge-info">Entry point</span> {% endif %}{% if s.is_exec %}<span class="badge">Executable</span> {% endif %}{% if s.is_write %}<span class="badge{% if s.is_exec %} badge-packed{% endif %}">Writable</span>{% endif %}{% if s.high_entropy %} <span class="badge badge-packed">High entropy</span>{% endif %}{% if not s.raw_size %} <span class="badge">Empty on disk</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+
+{% elif tab == "imports" %}
+{% with im=a.imports_summary %}
+<div class="grid-3-1">
+  <section class="panel reveal">
+    <div class="panel-head"><h2>{{ im.dll_count }} DLLs, {{ im.function_count }} functions</h2>{% if im.ordinal_count %}<span class="panel-note">{{ im.ordinal_count }} by ordinal</span>{% endif %}</div>
+    {% if im.dlls %}
+    <div class="field" style="margin-bottom: var(--space-md)"><label for="imp-filter">Filter by DLL or function</label><input class="input" id="imp-filter" type="search" placeholder="VirtualAlloc or kernel32" data-filter-target="imp-table"><p class="help" data-filter-count></p></div>
+    <div class="table-wrap"><table class="table" id="imp-table">
+      <thead><tr><th scope="col">DLL</th><th scope="col" class="num">Functions</th><th scope="col">Imported functions</th></tr></thead>
+      <tbody>{% for d in im.dlls %}<tr data-filter-text="{{ d.name }} {{ d.functions|join:' ' }}"><td class="mono">{{ d.name }}</td><td class="num">{{ d.count }}</td><td class="mono fn-list">{{ d.functions|join:", " }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="empty"><h2>No import table</h2><p>Packed files often hide their imports and rebuild them at run time.</p></div>{% endif %}
+  </section>
+  <aside class="panel reveal">
+    <div class="panel-head"><h2>Watched API groups</h2></div>
+    {% if im.suspicious %}
+    <ul class="list-plain">{% for g in im.suspicious %}<li><strong>{{ g.group }}</strong> <span class="meta">{{ g.apis|length }}</span><p class="mono fn-list">{{ g.apis|join:", " }}</p></li>{% endfor %}</ul>
+    {% else %}<p class="panel-note">None of the five watched groups are imported: process injection, registry, network, cryptography, anti-debugging.</p>{% endif %}
+  </aside>
+</div>
+{% endwith %}
+
+{% elif tab == "ipm" %}
+<section class="panel reveal">
+  <div class="panel-head"><h2>IPM inspector</h2><span class="panel-note">{{ a.metadata_len }} metadata bytes, {{ a.ipm_cells|length }} distinct byte pairs</span></div>
+  <div class="inspector" data-inspector>
+    <div class="inspector-figure">
+      <div class="ipm-frame ipm-frame-lg">
+        <div class="ipm-ticks-y" aria-hidden="true"><span>00</span><span>40</span><span>80</span><span>C0</span><span>FF</span></div>
+        <div class="ipm-stage">
+          <canvas width="512" height="512" tabindex="0" aria-label="IPM of {{ a.sample.original_name }}. Use arrow keys to move between cells." data-ipm-canvas></canvas>
+          {% if a.ipm_image %}<noscript><img src="{{ a.ipm_image.url }}" width="512" height="512" alt="IPM of {{ a.sample.original_name }}"></noscript>{% endif %}
+        </div>
+        <div class="ipm-ticks-x" aria-hidden="true"><span>00</span><span>40</span><span>80</span><span>C0</span><span>FF</span></div>
+      </div>
+      <p class="ipm-caption">Row: a byte value. Column: the byte after it. Darker means that pair is more likely.</p>
+    </div>
+    <div class="inspector-side">
+      <div class="readout" aria-live="polite" data-readout>
+        <p class="readout-pair mono" data-readout-pair>Hover a cell</p>
+        <p class="readout-detail" data-readout-detail>Each dark cell is a byte that follows another byte in the header.</p>
+      </div>
+      <h3 class="sub-head">Strongest transitions</h3>
+      <ol class="top-cells" data-top-cells></ol>
+    </div>
+  </div>
+</section>
+<section class="panel" style="margin-top: var(--space-lg)">
+  <div class="panel-head"><h2>Header bytes</h2><span class="panel-note">PE header and section table, the input of the IPM</span></div>
+  <div class="hexview mono" data-hexview></div>
+</section>
+{{ inspector|json_script:"ipm-data" }}
+
+{% elif tab == "explanation" %}
+{% if contributions %}
+<div class="grid-2">
+  <section class="panel reveal">
+    <div class="panel-head"><h2>What moved the prediction</h2><span class="panel-note">{{ a.xai_method }}</span></div>
+    <div class="bars">{% for c in contributions %}
+      <div class="bar-row"><span>{{ c.label }}{% if c.feature_value is not None %} <span class="meta mono">= {{ c.feature_value|floatformat:"-2" }}</span>{% endif %}</span>
+        <span class="bar-track"><span class="bar-fill {% if c.shap_value > 0 %}up{% else %}down{% endif %}" style="width: {{ c.bar }}%"></span></span>
+        <span class="num">{{ c.shap_value|floatformat:3 }}</span></div>
+    {% endfor %}</div>
+    <p class="panel-note" style="margin-top: var(--space-md)">Red pushed towards {{ a.predicted_family.name }}, blue pushed away. "IPM visual pattern" is everything the CNN saw, counted as one part.</p>
+  </section>
+  <section class="panel reveal">
+    <div class="panel-head"><h2>Where the CNN looked</h2><span class="panel-note">Grad-CAM</span></div>
+    {% if a.gradcam_image %}
+    <div class="ipm-frame">
+      <div class="ipm-ticks-y" aria-hidden="true"><span>00</span><span>40</span><span>80</span><span>C0</span><span>FF</span></div>
+      <img src="{{ a.gradcam_image.url }}" width="512" height="512" alt="Grad-CAM heat over the IPM">
+      <div class="ipm-ticks-x" aria-hidden="true"><span>00</span><span>40</span><span>80</span><span>C0</span><span>FF</span></div>
+    </div>
+    {% if a.gradcam_pairs %}<p class="ipm-caption">Hottest byte pairs in this file: <span class="mono">{% for p in a.gradcam_pairs|slice:":6" %}{{ p.from_byte }} to {{ p.to_byte }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></p>{% endif %}
+    {% else %}<p class="panel-note">Grad-CAM was not produced for this file.</p>{% endif %}
+  </section>
+</div>
+{% else %}
+<div class="empty"><h2>No explanation in static mode</h2><p>Explanations need the trained CNN and SVM. The Packing tab already explains that verdict rule by rule.</p><a class="btn btn-secondary" href="?tab=packing">Open the Packing tab</a></div>
+{% endif %}
+
+{% elif tab == "compare" %}
+{% if a.has_prediction %}
+<div class="compare">
+  <section class="panel reveal">
+    <h3>Baseline MCPDS</h3><p class="panel-note">IPM, CNN, SVM</p>
+    <p class="family">{{ a.baseline_family.name }}</p><p>{% widthratio a.baseline_confidence 1 100 %}% confidence</p>
+    <div class="bars" style="margin-top: var(--space-md)">{% for t in a.baseline_top3 %}<div class="bar-row"><span>{{ t.family }}</span><span class="bar-track"><span class="bar-fill" style="width: {% widthratio t.probability 1 100 %}%"></span></span><span class="num">{% widthratio t.probability 1 100 %}%</span></div>{% endfor %}</div>
+  </section>
+  <section class="panel reveal">
+    <h3>Proposed</h3><p class="panel-note">IPM, CNN, PCA, 48 static features, SVM</p>
+    <p class="family">{{ a.predicted_family.name }}</p><p>{% widthratio a.confidence 1 100 %}% confidence</p>
+    <div class="bars" style="margin-top: var(--space-md)">{% for t in a.top3 %}<div class="bar-row"><span>{{ t.family }}</span><span class="bar-track"><span class="bar-fill" style="width: {% widthratio t.probability 1 100 %}%"></span></span><span class="num">{% widthratio t.probability 1 100 %}%</span></div>{% endfor %}</div>
+  </section>
+</div>
+<p style="margin-top: var(--space-lg)">{% if a.models_agree %}Both models name the same family.{% else %}The models disagree. {% if a.is_packed %}This file is packed, which is the case the proposed model is built for.{% endif %}{% endif %}</p>
+{% else %}
+<div class="empty"><h2>Nothing to compare in static mode</h2><p>This tab sets baseline MCPDS beside the proposed model once both are trained. To compare two files now, use Compare in the toolbar above.</p></div>
+{% endif %}
+{% endif %}
+{% endblock %}

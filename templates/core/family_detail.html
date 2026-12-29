@@ -1,0 +1,37 @@
+{% extends "base2.html" %}
+{% block title %}{{ family.name }}{% endblock %}{% block heading %}{{ family.name }}{% endblock %}
+{% block content %}
+<div class="grid-3-1">
+  <div class="stack">
+    <section class="fam-hero tone-{{ card.kind.tone }} reveal">
+      {% include "partials/kind_art.html" with art=card.kind.art %}
+      <div>
+        <span class="badge fam-kind">{{ card.kind.name }}</span>
+        <h2>{{ family.name }}</h2>
+        <p>{{ card.story.plain|default:family.description }}</p>
+        {% if card.story.takes %}<ul class="takes" aria-label="What it goes after">{% for t in card.story.takes %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+    </section>
+    <section class="panel reveal">
+      <div class="panel-head"><h2>Your scans of {{ family.name }}</h2></div>
+      {% if analyses %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th scope="col">File</th><th scope="col" class="num">Confidence</th><th scope="col">Packing</th><th scope="col">When</th></tr></thead>
+        <tbody>{% for a in analyses %}<tr><td><a href="{{ a.get_absolute_url }}">{{ a.sample.original_name }}</a></td>
+          <td class="num">{% if a.confidence is not None %}{% widthratio a.confidence 1 100 %}%{% endif %}</td>
+          <td>{% if a.is_packed %}<span class="badge badge-packed">Packed</span>{% else %}<span class="badge badge-clean">Not packed</span>{% endif %}</td>
+          <td>{{ a.created_at|date:"j M Y, H:i" }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}
+      {% include "partials/empty.html" with title="No scans matched this family yet" text="Files the model names as this family will collect here." cta_url="new" cta="Analyse a file" %}
+      {% endif %}
+    </section>
+  </div>
+  <aside class="panel reveal">
+    <div class="panel-head"><h2>Technical note</h2></div>
+    <dl class="kv"><dt>Type</dt><dd>{{ family.get_category_display }}</dd><dt>In training</dt><dd>{{ family.sample_count|default:"not recorded" }}</dd></dl>
+    {% if family.description %}<p style="margin-top: var(--space-md)">{{ family.description }}</p>{% endif %}
+    <a class="link" style="display: inline-block; margin-top: var(--space-md)" href="{% url 'core:families_app' %}">All families</a>
+  </aside>
+</div>
+{% endblock %}

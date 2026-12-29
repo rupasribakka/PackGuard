@@ -1,0 +1,49 @@
+{% extends "base2.html" %}
+{% block title %}Compare{% endblock %}{% block heading %}Compare two files{% endblock %}
+{% block content %}
+<form class="filters filters-compare" method="get">
+  <div class="field"><label for="ca">First file</label><select class="input" id="ca" name="a"><option value="">Choose a file</option>{% for c in choices %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == a_id %}selected{% endif %}>{{ c.sample.original_name|truncatechars:40 }}, {{ c.created_at|date:"j M" }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="cb">Second file</label><select class="input" id="cb" name="b"><option value="">Choose a file</option>{% for c in choices %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == b_id %}selected{% endif %}>{{ c.sample.original_name|truncatechars:40 }}, {{ c.created_at|date:"j M" }}</option>{% endfor %}</select></div>
+  <div class="actions-row"><button class="btn btn-primary" type="submit">Compare</button></div>
+</form>
+{% if sides|length == 2 %}
+<div class="compare">
+  {% for side in sides %}
+  <section class="panel reveal">
+    <h2 class="compare-name"><a class="link" href="{{ side.a.get_absolute_url }}" title="{{ side.a.sample.original_name }}">{{ side.a.sample.original_name|truncatechars:24 }}</a></h2>
+    <p class="meta mono">{{ side.a.sample.short_hash }}</p>
+    <p class="family">{% if side.a.is_packed %}Packed{% else %}Not packed{% endif %}, {{ side.a.packing_score }}</p>
+    <div class="meter{% if side.a.is_packed %} is-packed{% endif %}" role="img" aria-label="Packing score {{ side.a.packing_score }}"><span style="width: {{ side.a.packing_score }}%"></span></div>
+    <div style="margin-top: var(--space-md)">{% include "partials/section_map.html" with smap=side.smap interactive=True %}</div>
+    <dl class="kv kv-tight" style="margin-top: var(--space-md)">
+      <dt>Family</dt><dd>{{ side.a.predicted_family.name|default:"No model yet" }}</dd>
+      <dt>Size</dt><dd>{{ side.a.sample.size_bytes|filesizeformat }}</dd>
+      <dt>Sections</dt><dd class="num">{{ side.a.header_summary.number_of_sections }}</dd>
+      <dt>Highest entropy</dt><dd class="num">{{ side.a.max_entropy|floatformat:2 }}</dd>
+      <dt>Imports</dt><dd class="num">{{ side.a.imports_summary.function_count|default:0 }} functions</dd>
+    </dl>
+  </section>
+  {% endfor %}
+</div>
+<section class="panel" style="margin-top: var(--space-lg)">
+  <div class="panel-head"><h2>Packing rules</h2></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Rule</th><th scope="col">{{ sides.0.a.sample.original_name|truncatechars:28 }}</th><th scope="col">{{ sides.1.a.sample.original_name|truncatechars:28 }}</th></tr></thead>
+    <tbody>{% for code, label in rules %}<tr><td><span class="mono meta">{{ code }}</span> {{ label }}</td>
+      <td>{% if code in sides.0.codes %}<span class="badge badge-packed">Fired</span>{% else %}<span class="meta">No</span>{% endif %}</td>
+      <td>{% if code in sides.1.codes %}<span class="badge badge-packed">Fired</span>{% else %}<span class="meta">No</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="panel" style="margin-top: var(--space-lg)">
+  <div class="panel-head"><h2>Static features</h2><span class="panel-note">{{ n_diff }} of {{ rows|length }} differ; those come first</span></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Feature</th><th scope="col" class="num">First</th><th scope="col" class="num">Second</th></tr></thead>
+    <tbody>{% for r in rows %}<tr{% if r.differs %} class="row-diff"{% endif %}><td>{{ r.label }}</td><td class="num mono">{{ r.a|floatformat:"-3" }}</td><td class="num mono">{{ r.b|floatformat:"-3" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% elif choices|length < 2 %}
+{% include "partials/empty.html" with title="Analyse two files first" text="Compare puts two results side by side: packing rules, section maps and all 48 features." cta_url="new" cta="New analysis" %}
+{% else %}
+<div class="empty"><h2>Pick two files</h2><p>Choose them above, or tick two rows in History.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% if messages %}
+<div class="messages" role="status" aria-live="polite">
+  {% for m in messages %}
+  <div class="message message-{{ m.tags|default:'info' }}">
+    <p>{{ m }}</p>
+    <button type="button" data-dismiss aria-label="Dismiss message">&times;</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

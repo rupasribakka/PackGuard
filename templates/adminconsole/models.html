@@ -1,0 +1,18 @@
+{% extends "base2.html" %}
+{% block title %}Model registry{% endblock %}{% block heading %}Model registry{% endblock %}
+{% block content %}
+<p class="page-intro">Each training run registers three records: baseline, static-only and proposed. The app predicts with the files in <code>engine/artifacts/</code>; the active record is the one reported on dashboards.</p>
+{% if models %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Trained</th><th scope="col" class="num">Samples</th><th scope="col" class="num">Families</th><th scope="col" class="num">Accuracy</th><th scope="col" class="num">Macro F1</th><th scope="col">State</th></tr></thead>
+  <tbody>{% for m in models %}<tr>
+    <td><strong>{{ m.name }}</strong></td><td>{{ m.get_kind_display }}</td><td>{{ m.trained_on|date:"j M Y"|default:"n/a" }}</td>
+    <td class="num">{{ m.n_samples }}</td><td class="num">{{ m.n_families }}</td>
+    <td class="num mono">{{ m.accuracy|floatformat:4|default:"n/a" }}</td><td class="num mono">{{ m.macro_f1|floatformat:4|default:"n/a" }}</td>
+    <td>{% if m.is_active %}<span class="badge badge-clean">Active</span>{% else %}<form method="post" action="{% url 'adminconsole:model_activate' m.pk %}">{% csrf_token %}<button class="btn btn-quiet" type="submit">Make active</button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<div class="empty"><h2>No models registered</h2><p>After training, copy the artifacts into <code>engine/artifacts/</code> and run <code>python manage.py register_models</code>.</p></div>
+{% endif %}
+{% endblock %}

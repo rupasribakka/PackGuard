@@ -1,0 +1,82 @@
+{% extends "base1.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="hero hero-scan hero-page">
+  <div class="container">
+    <div class="hero-copy">
+      <h1>About PackGuard</h1>
+      <p class="lead">A final-year project that names malware families, even wrapped ones.</p>
+      <div class="actions"><a class="btn btn-primary btn-lg" href="{% url 'core:method' %}">How it works</a><a class="link" href="#people">Meet the team</a></div>
+    </div>
+    <div class="team-orbit" aria-hidden="true">
+      <span class="orbit-core"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
+      {% for m in team %}<span class="orbit-dot tone-{{ m.tone }} o{{ forloop.counter }}">{{ m.initials }}</span>{% endfor %}
+      <span class="orbit-dot tone-ink o5">MT</span>
+    </div>
+  </div>
+</section>
+
+<section class="section statement-band" aria-labelledby="title-h">
+  <div class="container">
+    <h2 id="title-h" class="visually-hidden">Project title</h2>
+    <p class="statement">Adaptive Malware Classification for Packed Executables Using PE Metadata and Explainable AI</p>
+    <ul class="statement-facts">
+      <li><span class="num">8</span>families</li>
+      <li><span class="num">6</span>packing clues</li>
+      <li><span class="num">48</span>static features</li>
+      <li><span class="num">0</span>files run</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="people" aria-labelledby="people-h">
+  <div class="container">
+    <h2 id="people-h">The people</h2>
+    <p class="intro">Team 10, IV B.Tech CSE (CIC), Vasireddy Venkatadri Institute of Technology, Nambur, Guntur.</p>
+    <div class="people">
+      {% for m in team %}
+      <div class="person tone-{{ m.tone }} reveal"><span class="avatar">{{ m.initials }}</span><strong>{{ m.name }}</strong><span class="mono meta">{{ m.roll }}</span></div>
+      {% endfor %}
+      <div class="person person-guide tone-ink reveal"><span class="avatar">MT</span><strong>Dr. M.R.N. Tagore</strong><span class="meta">Professor, project guide</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="road">
+  <div class="container">
+    <h2 id="road">Where the project stands</h2>
+    <ol class="road">
+      {% for s in milestones %}
+      <li class="road-step is-{{ s.state }} reveal"><span class="road-dot" aria-hidden="true"></span><strong>{{ s.name }}</strong><span>{{ s.what }}</span>{% if s.state == "now" %}<span class="badge badge-info">Now</span>{% endif %}</li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="scope">
+  <div class="container">
+    <h2 id="scope">What it does, and what it leaves for later</h2>
+    <div class="grid-2 scope-grid">
+      <div class="scope-card scope-in reveal">
+        <h3><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>In this project</h3>
+        <ul><li>Windows programs</li><li>Six packing clues</li><li>Eight families</li><li>Explanations</li></ul>
+      </div>
+      <div class="scope-card scope-out reveal">
+        <h3><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Future work</h3>
+        <ul><li>Auto-unwrapping</li><li>Sandbox runs</li><li>Linux and Android</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="base">
+  <div class="container">
+    <h2 id="base">Built on</h2>
+    <div class="built">
+      <div class="built-card tone-info reveal"><h3 class="built-head"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg></span>Base paper</h3><p>Zhao et al. MCPDS: image-based malware classification method using PE metadata alone. Cybersecurity 9:34, 2026.</p><a class="link" href="https://doi.org/10.1186/s42400-025-00455-5">Read the paper</a></div>
+      <div class="built-card tone-packed reveal"><h3 class="built-head"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-bug"/></svg></span>Samples</h3><p>Labelled Windows malware from MalwareBazaar, kept zipped and never run.</p></div>
+      <div class="built-card tone-clean reveal"><h3 class="built-head"><span class="feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-package"/></svg></span>Made with</h3><ul class="stack-chips">{% for t in stack %}<li>{{ t }}</li>{% endfor %}</ul></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

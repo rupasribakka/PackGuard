@@ -1,0 +1,7 @@
+<div class="field{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if field.errors %}<p class="field-error" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }}</p>
+  {% elif help %}<p class="help">{{ help }}</p>{% endif %}
+  {% if strength %}<div class="strength" data-strength-for="{{ field.id_for_label }}" data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>{% endif %}
+</div>

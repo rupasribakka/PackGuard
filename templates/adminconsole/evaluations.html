@@ -1,0 +1,16 @@
+{% extends "base2.html" %}
+{% block title %}Evaluation runs{% endblock %}{% block heading %}Evaluation runs{% endblock %}
+{% block content %}
+{% if runs %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">Model</th><th scope="col">Files</th><th scope="col">Protocol</th><th scope="col" class="num">Test files</th><th scope="col" class="num">Accuracy</th><th scope="col" class="num">Precision</th><th scope="col" class="num">Recall</th><th scope="col" class="num">Macro F1</th></tr></thead>
+  <tbody>{% for r in runs %}<tr>
+    <td><strong>{{ r.model_version.get_kind_display }}</strong><br><span class="meta">{{ r.model_version.name }}</span></td><td>{{ r.get_subset_display }}</td><td>{{ r.protocol }}</td>
+    <td class="num">{{ r.n_test }}</td><td class="num mono">{{ r.accuracy|floatformat:4|default:"n/a" }}</td><td class="num mono">{{ r.macro_precision|floatformat:4|default:"n/a" }}</td>
+    <td class="num mono">{{ r.macro_recall|floatformat:4|default:"n/a" }}</td><td class="num mono">{{ r.macro_f1|floatformat:4|default:"n/a" }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<div class="empty"><h2>No evaluation runs yet</h2><p>They are created by <code>python manage.py register_models</code> from <code>engine/artifacts/metrics.json</code>.</p></div>
+{% endif %}
+{% endblock %}

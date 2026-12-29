@@ -1,0 +1,11 @@
+{% extends "base1.html" %}
+{% block main %}
+<section class="auth">
+  {% include "partials/hexdump.html" %}
+  <div class="auth-wrap">
+    {% include "partials/messages.html" %}
+    <div class="auth-card">{% block card %}{% endblock %}</div>
+  </div>
+</section>
+{% endblock %}
+{% block footer %}{% endblock %}

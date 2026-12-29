@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+media/
+quarantine/
+research/data/
+samples_demo/*.exe
+engine/artifacts/*.keras
+engine/artifacts/*.joblib
+engine/artifacts/*.npy
+*.zip
+staticfiles/
+research/outputs/
+setup_log.txt
+demo_scans_log.txt
+# Executable samples and downloaded malware/research data
+*.exe
+*.dll
+*.sys
+*.bin
+samples_demo/

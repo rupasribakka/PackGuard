@@ -1,0 +1,18 @@
+{% extends "base2.html" %}
+{% block title %}Users{% endblock %}{% block heading %}Users{% endblock %}
+{% block content %}
+<form class="filters" method="get" role="search" style="grid-template-columns: minmax(0, 1fr) auto">
+  <div class="field"><label for="q">Search by name or email</label><input class="input" id="q" type="search" name="q" value="{{ q }}"></div>
+  <button class="btn btn-secondary" type="submit">Search</button>
+</form>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">User</th><th scope="col">Role</th><th scope="col" class="num">Scans</th><th scope="col">Joined</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>{% for u in page.object_list %}<tr>
+    <td><strong>{{ u.full_name|default:"(no name)" }}</strong><br><span class="meta">{{ u.email }}</span></td>
+    <td>{% if u == user %}{{ u.get_role_display }}{% else %}<form method="post" action="{% url 'adminconsole:user_role' u.pk %}" class="actions-row">{% csrf_token %}<label class="visually-hidden" for="role-{{ u.pk }}">Role</label><select class="input" id="role-{{ u.pk }}" name="role" style="width: auto" data-autosubmit>{% for v, l in roles %}<option value="{{ v }}" {% if u.role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><noscript><button class="btn btn-quiet" type="submit">Save</button></noscript></form>{% endif %}</td>
+    <td class="num">{{ u.n_scans }}</td><td>{{ u.date_joined|date:"j M Y" }}</td>
+    <td>{% if u.is_active %}<span class="badge badge-clean">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}</td>
+    <td>{% if u != user %}<form method="post" action="{% url 'adminconsole:user_toggle' u.pk %}">{% csrf_token %}<button class="btn btn-quiet" type="submit">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="6">No users match.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

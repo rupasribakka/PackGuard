@@ -1,0 +1,12 @@
+{% extends "base_auth.html" %}
+{% block title %}Choose a new password{% endblock %}
+{% block card %}
+<h1>Choose a new password</h1>
+<p class="sub">Code accepted. Pick a password you have not used here before.</p>
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/field.html" with field=form.password1 help="8 or more characters with a letter, a number and a symbol." strength=True %}
+  {% include "partials/field.html" with field=form.password2 %}
+  <button class="btn btn-primary btn-block btn-lg" type="submit">Save password</button>
+</form>
+{% endblock %}

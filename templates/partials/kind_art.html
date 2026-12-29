@@ -1,0 +1,34 @@
+<svg class="kind-art kind-{{ art }}" viewBox="0 0 96 96" aria-hidden="true">
+  <ellipse cx="48" cy="88" rx="30" ry="4" class="ill-floor"/>
+  {% if art == "stealer" %}
+  <g class="art-bob">
+    <path d="M30 40c-6 8-8 18-6 28 2 10 10 16 24 16s22-6 24-16c2-10 0-20-6-28z" class="art-body"/>
+    <path d="M32 40c4-4 28-4 32 0" class="ill-fold"/><path d="M36 38c2-8 8-12 12-12s10 4 12 12" class="ill-fold"/>
+    <g class="art-pop"><circle cx="62" cy="18" r="7" class="art-accent"/><path d="M60 24 52 40M55 34l-4-2M57 31l-4-2" class="ill-handle-thin"/></g>
+    <text x="48" y="70" text-anchor="middle" class="art-glyph">$</text>
+  </g>
+  {% elif art == "rat" %}
+  <g class="art-swing">
+    <path d="M24 14h48" class="ill-handle-thin"/><path d="M48 8v12" class="ill-handle-thin"/>
+    <path d="M30 14 34 48M48 14v30M66 14 62 48" class="art-string"/>
+  </g>
+  <g class="art-bob">
+    <path d="M22 54c0-6 6-10 14-10h24c8 0 14 4 14 10l4 18c1 6-6 9-10 4l-6-7H34l-6 7c-4 5-11 2-10-4z" class="art-body"/>
+    <path d="M34 54v8M30 58h8" class="ill-handle-thin"/><circle cx="60" cy="55" r="2.6" class="art-dot"/><circle cx="66" cy="61" r="2.6" class="art-dot"/>
+  </g>
+  {% elif art == "loader" %}
+  <g class="art-bob">
+    <path d="M22 40 48 28l26 12v30L48 82 22 70z" class="art-body"/>
+    <path d="M22 40 48 52l26-12M48 52v30" class="ill-fold"/>
+    <path d="M35 34 61 46" class="art-tape-line"/>
+  </g>
+  <g class="art-drop"><circle cx="72" cy="22" r="11" class="art-accent"/><path d="M72 15v13m-5-5 5 5 5-5" class="ill-handle-thin"/></g>
+  <path d="M8 50h8M6 58h10M10 66h6" class="art-speed"/>
+  {% else %}
+  <g class="art-bob">
+    <rect x="12" y="50" width="72" height="30" rx="6" class="art-body"/>
+    <path d="M20 58h6m6 0h6m6 0h6m6 0h6m6 0h4M20 65h6m6 0h6m6 0h6m6 0h6m6 0h4M28 72h40" class="ill-handle-thin"/>
+  </g>
+  <g class="art-look"><path d="M28 28s8-12 20-12 20 12 20 12-8 12-20 12-20-12-20-12z" class="ill-paper"/><circle cx="48" cy="28" r="6" class="art-accent"/><circle cx="48" cy="28" r="2.4" class="art-dot"/></g>
+  {% endif %}
+</svg>

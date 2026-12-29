@@ -1,0 +1,21 @@
+{% extends "base2.html" %}
+{% block title %}Admin overview{% endblock %}{% block heading %}Admin overview{% endblock %}
+{% block content %}
+<div class="figures">
+  <div><span class="figure num">{{ users_total }}</span><span class="label">Accounts ({{ users_active }} active)</span></div>
+  <div><span class="figure num">{{ scans_total }}</span><span class="label">Analyses, all users</span></div>
+  <div><span class="figure num">{{ packed_total }}</span><span class="label">Packed files</span></div>
+  <div><span class="figure">{% if active_model %}{{ active_model.macro_f1|floatformat:3|default:"n/a" }}{% else %}n/a{% endif %}</span><span class="label">Active model macro F1</span></div>
+</div>
+<div class="grid-2" style="margin-top: var(--space-lg)">
+  <section class="panel">
+    <div class="panel-head"><h2>Analyses per day</h2><span class="panel-note">Last 14 days</span></div>
+    <div class="bars">{% for s in series %}<div class="bar-row"><span>{{ s.day|date:"D j M" }}</span><span class="bar-track"><span class="bar-fill" style="width: {% widthratio s.n peak 100 %}%"></span></span><span class="num">{{ s.n }}</span></div>{% endfor %}</div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Families predicted</h2></div>
+    {% if fams %}<div class="bars">{% for f in fams %}<div class="bar-row"><span>{{ f.predicted_family__name }}</span><span class="bar-track"><span class="bar-fill" style="width: {% widthratio f.n fam_total 100 %}%"></span></span><span class="num">{{ f.n }}</span></div>{% endfor %}</div>
+    {% else %}<div class="empty"><h2>No predictions yet</h2><p>Predictions appear once a trained model is installed and files are analysed.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}
