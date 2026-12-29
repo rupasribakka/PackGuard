@@ -18,7 +18,7 @@ PackGuard is a Django-based academic project that performs **static analysis** o
 | I. Krishna Sri | Team Member |
 | K. Venkata Jhansi | Team Member |
 
-> GitHub's automatic **Contributors** section is generated from actual commits. Listing names in this README does not automatically add someone to that section. See [CONTRIBUTING.md](CONTRIBUTING.md) for the team workflow.
+
 
 ## What the system does
 
